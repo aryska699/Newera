@@ -38,10 +38,13 @@ public final class TrainerConfig {
 
     public boolean triggerEnabled = false;
     public double triggerRange = 3.2;
-    public long triggerDelayMs = 90;
-    public float cooldownThreshold = 0.92f;
+    public long triggerMinDelayMs = 35;
+    public long triggerMaxDelayMs = 85;
+    public float cooldownThreshold = 0.85f;
     public boolean critsOnly = false;
-    public boolean smartCrits = false;
+    public boolean smartCrits = true;
+    public boolean keepSprint = true;
+    public boolean comboMode = true;
 
     public int aimBindKey = GLFW.GLFW_KEY_R;
     public int triggerBindKey = GLFW.GLFW_KEY_V;
