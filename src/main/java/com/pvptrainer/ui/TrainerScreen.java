@@ -40,7 +40,7 @@ public final class TrainerScreen extends Screen {
         clearChildren();
 
         int panelW = 360;
-        int panelH = 246;
+        int panelH = 310;
         int left = (this.width - panelW) / 2;
         int top = (this.height - panelH) / 2;
 
@@ -96,13 +96,18 @@ public final class TrainerScreen extends Screen {
             addDrawableChild(bindBtn(x + halfW + 4, y, halfW, BindTarget.TRIGGER, config.triggerBindKey));
             y += 24;
             addDrawableChild(slider(x, y, w, "Range", 1.5, 6.0, config.triggerRange, v -> config.triggerRange = v));
-            y += 24;
-            addDrawableChild(slider(x, y, w, "Delay (ms)", 0.0, 400.0, config.triggerDelayMs, v -> config.triggerDelayMs = Math.round(v)));
-            y += 24;
+            y += 22;
             addDrawableChild(slider(x, y, w, "Cooldown", 0.2, 1.0, config.cooldownThreshold, v -> config.cooldownThreshold = (float) v));
+            y += 22;
+            addDrawableChild(slider(x, y, w, "Min Delay (ms)", 0.0, 200.0, config.triggerMinDelayMs, v -> config.triggerMinDelayMs = Math.round(v)));
+            y += 22;
+            addDrawableChild(slider(x, y, w, "Max Delay (ms)", 0.0, 300.0, config.triggerMaxDelayMs, v -> config.triggerMaxDelayMs = Math.round(v)));
             y += 24;
             addDrawableChild(toggleBtn(x, y, halfW, "Only Crits", config.critsOnly, v -> config.critsOnly = v));
             addDrawableChild(toggleBtn(x + halfW + 4, y, halfW, "Smart Crits", config.smartCrits, v -> config.smartCrits = v));
+            y += 24;
+            addDrawableChild(toggleBtn(x, y, halfW, "Keep Sprint", config.keepSprint, v -> config.keepSprint = v));
+            addDrawableChild(toggleBtn(x + halfW + 4, y, halfW, "Combo Mode", config.comboMode, v -> config.comboMode = v));
         } else {
             addDrawableChild(toggleBtn(x, y, w, "Show HUD", config.showHud, v -> config.showHud = v));
         }
@@ -175,7 +180,7 @@ public final class TrainerScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         int panelW = 360;
-        int panelH = 246;
+        int panelH = 310;
         int left = (this.width - panelW) / 2;
         int top = (this.height - panelH) / 2;
 
