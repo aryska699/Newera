@@ -5,6 +5,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -87,7 +88,7 @@ public final class TriggerBotModule {
                 && !player.isOnGround()
                 && !player.isClimbing()
                 && !player.isTouchingWater()
-                && !player.hasBlindness()
+                && !player.hasStatusEffect(StatusEffects.BLINDNESS)
                 && !player.hasVehicle();
     }
 
@@ -96,7 +97,7 @@ public final class TriggerBotModule {
                 && !player.isOnGround()
                 && !player.isClimbing()
                 && !player.isTouchingWater()
-                && !player.hasBlindness()
+                && !player.hasStatusEffect(StatusEffects.BLINDNESS)
                 && !player.hasVehicle();
     }
 } 
