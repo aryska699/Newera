@@ -20,7 +20,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class TriggerBotModule {
     private static long lastAttackTimeMs = 0L;
     private static long currentRequiredDelayMs = 0L;
-    private static boolean hasAttackedInFall = false;
 
     private TriggerBotModule() {
     }
@@ -28,12 +27,7 @@ public final class TriggerBotModule {
     public static void tick(MinecraftClient client, TrainerConfig config) {
         ClientPlayerEntity player = client.player;
         if (player == null) {
-            hasAttackedInFall = false;
             return;
-        }
-
-        if (player.isOnGround()) {
-            hasAttackedInFall = false;
         }
 
         if (!config.triggerEnabled || client.currentScreen != null) {
@@ -60,7 +54,7 @@ public final class TriggerBotModule {
             return;
         }
 
-        if (config.smartCrits && (!isSmartCritReady(player) || hasAttackedInFall)) {
+        if (config.smartCrits && !isSmartCritReady(player)) {
             return;
         }
 
@@ -76,10 +70,6 @@ public final class TriggerBotModule {
 
         lastAttackTimeMs = now;
         currentRequiredDelayMs = Math.max(0L, config.triggerDelayMs) + ThreadLocalRandom.current().nextInt(0, 16);
-
-        if (config.smartCrits || !player.isOnGround()) {
-            hasAttackedInFall = true;
-        }
     }
 
     private static Entity findTarget(MinecraftClient client, ClientPlayerEntity player, TrainerConfig config) {
@@ -148,7 +138,8 @@ public final class TriggerBotModule {
     }
 
     private static boolean isSmartCritReady(ClientPlayerEntity player) {
-        return player.getVelocity().y < 0.0
+        return player.fallDistance > 0.5f
+                && player.getVelocity().y < 0.0
                 && !player.isOnGround()
                 && !player.isClimbing()
                 && !player.isTouchingWater()
