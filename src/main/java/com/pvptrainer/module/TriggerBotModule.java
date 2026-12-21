@@ -64,12 +64,25 @@ public final class TriggerBotModule {
             return;
         }
 
+        if (!config.keepSprint) {
+            player.setSprinting(false);
+        }
+
         client.interactionManager.attackEntity(player, target);
         player.resetLastAttackedTicks();
         player.swingHand(Hand.MAIN_HAND);
 
         lastAttackTimeMs = now;
-        currentRequiredDelayMs = Math.max(0L, config.triggerDelayMs) + ThreadLocalRandom.current().nextInt(0, 16);
+
+        long min = Math.min(config.triggerMinDelayMs, config.triggerMaxDelayMs);
+        long max = Math.max(config.triggerMinDelayMs, config.triggerMaxDelayMs);
+        long randomDelay = ThreadLocalRandom.current().nextLong(min, max + 1);
+
+        if (config.comboMode) {
+            randomDelay = Math.max(min, randomDelay - 10);
+        }
+
+        currentRequiredDelayMs = randomDelay;
     }
 
     private static Entity findTarget(MinecraftClient client, ClientPlayerEntity player, TrainerConfig config) {
