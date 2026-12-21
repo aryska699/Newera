@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "pvptrainer",
+  "version": "${version}",
+  "name": "PvP Trainer",
+  "description": "Local PvP aiming and timing trainer for Fabric 1.21.4",
+  "authors": ["TrainerDev"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.pvptrainer.PvpTrainerMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+} 
