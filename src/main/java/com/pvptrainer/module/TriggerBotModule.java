@@ -6,10 +6,15 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 
+import java.util.Comparator;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class TriggerBotModule {
@@ -38,18 +43,12 @@ public final class TriggerBotModule {
             return;
         }
 
-        HitResult hit = client.crosshairTarget;
-        if (!(hit instanceof EntityHitResult entityHit)) {
+        Entity target = findTarget(client, player, config);
+        if (target == null) {
             return;
         }
 
-        Entity target = entityHit.getEntity();
-        if (!(target instanceof LivingEntity living) || !living.isAlive() || target.isSpectator()) {
-            return;
-        }
-
-        double maxDistSq = config.triggerRange * config.triggerRange;
-        if (player.squaredDistanceTo(target) > maxDistSq) {
+        if (player.squaredDistanceTo(target) > config.triggerRange * config.triggerRange) {
             return;
         }
 
@@ -81,6 +80,62 @@ public final class TriggerBotModule {
         if (config.smartCrits || !player.isOnGround()) {
             hasAttackedInFall = true;
         }
+    }
+
+    private static Entity findTarget(MinecraftClient client, ClientPlayerEntity player, TrainerConfig config) {
+        HitResult hit = client.crosshairTarget;
+        if (hit instanceof EntityHitResult entityHit) {
+            Entity crosshairEntity = entityHit.getEntity();
+            if (crosshairEntity instanceof LivingEntity living && isValidTarget(player, living, config)) {
+                return living;
+            }
+        }
+
+        if (client.world == null) {
+            return null;
+        }
+
+        return client.world.getOtherEntities(player, player.getBoundingBox().expand(config.triggerRange), entity -> {
+                    if (!(entity instanceof LivingEntity living)) {
+                        return false;
+                    }
+                    if (!isValidTarget(player, living, config)) {
+                        return false;
+                    }
+                    return player.squaredDistanceTo(entity) <= config.triggerRange * config.triggerRange;
+                }).stream()
+                .map(e -> (LivingEntity) e)
+                .min(Comparator.comparingDouble(e -> player.squaredDistanceTo(e)))
+                .orElse(null);
+    }
+
+    private static boolean isValidTarget(ClientPlayerEntity player, LivingEntity living, TrainerConfig config) {
+        if (living == player || !living.isAlive() || living.isSpectator()) {
+            return false;
+        }
+        if (living.isInvisible() && !config.targetInvisible) {
+            return false;
+        }
+        if (living instanceof PlayerEntity p) {
+            boolean naked = isNaked(p);
+            return naked ? config.targetNaked : config.targetPlayers;
+        }
+        if (living instanceof AnimalEntity) {
+            return config.targetAnimals;
+        }
+        if (living instanceof MobEntity) {
+            return config.targetMobs;
+        }
+        return false;
+    }
+
+    private static boolean isNaked(PlayerEntity player) {
+        for (ItemStack armor : player.getArmorItems()) {
+            if (armor != null && !armor.isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean isCritReady(ClientPlayerEntity player) {
