@@ -66,7 +66,7 @@ public final class TriggerBotModule {
             return;
         }
 
-        if (!canAttack(client.player)) {
+        if (!canAttack(client.player, config)) {
             return;
         }
 
@@ -74,10 +74,10 @@ public final class TriggerBotModule {
         client.player.swingHand(Hand.MAIN_HAND);
         client.player.resetLastAttackedTicks();
 
-        delayTicks = 10 + ThreadLocalRandom.current().nextInt(3);
+        delayTicks = 2 + ThreadLocalRandom.current().nextInt(3);
     }
 
-    private static boolean canAttack(ClientPlayerEntity player) {
+    private static boolean canAttack(ClientPlayerEntity player, TrainerConfig config) {
         boolean skipCritCheck = player.isGliding()
                 || player.hasStatusEffect(StatusEffects.LEVITATION)
                 || player.hasStatusEffect(StatusEffects.SLOW_FALLING)
@@ -90,6 +90,31 @@ public final class TriggerBotModule {
         }
 
         boolean onGround = player.isOnGround();
+
+        if (config.smartCrits) {
+            if (onGround) {
+                return false;
+            }
+            if (player.getVelocity().y >= 0.0) {
+                return false;
+            }
+            if (!skipCritCheck && player.fallDistance <= 0.5f) {
+                return false;
+            }
+            return true;
+        }
+
+        if (config.critsOnly) {
+            if (onGround) {
+                return false;
+            }
+            if (!skipCritCheck && player.fallDistance <= 0.0f) {
+                return false;
+            }
+            return true;
+        }
+
+        // Обычный режим без критов
         if (onGround) {
             return true;
         }
