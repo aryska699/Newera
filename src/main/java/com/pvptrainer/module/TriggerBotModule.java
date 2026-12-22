@@ -69,22 +69,16 @@ public final class TriggerBotModule {
         float required = player.isOnGround() ? 1.0f : 0.9f;
         if (cooldownProgress < required) return false;
 
-        // На земле — обычный удар (не крит), разрешаем всегда
-        if (player.isOnGround()) {
-            return true;
-        }
+        // На земле — обычный удар (не крит)
+        if (player.isOnGround()) return true;
 
-        // В воздухе: спринт-удар перебивает крит — не бьём
-        if (player.isSprinting()) {
-            return false;
-        }
+        // В воздухе: спринт убивает крит — не бьём
+        if (player.isSprinting()) return false;
 
-        if (skipCritCheck) {
-            return true;
-        }
+        if (skipCritCheck) return true;
 
-        // Крит только при падении
-        return player.fallDistance > 0.0f;
+        // Крит только при реальном падении вниз
+        return player.getVelocity().y < 0.0 && player.fallDistance > 0.0f;
     }
 
     private static boolean isValidTarget(ClientPlayerEntity player, LivingEntity living, TrainerConfig config) {
