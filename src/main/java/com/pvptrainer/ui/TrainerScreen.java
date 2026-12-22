@@ -13,18 +13,8 @@ import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 
 public final class TrainerScreen extends Screen {
-    private enum Tab {
-        AIM,
-        TARGETS,
-        TRIGGER,
-        HUD
-    }
-
-    private enum BindTarget {
-        NONE,
-        AIM,
-        TRIGGER
-    }
+    private enum Tab { AIM, TARGETS, TRIGGER, HUD }
+    private enum BindTarget { NONE, AIM, TRIGGER }
 
     private final TrainerConfig config;
     private Tab activeTab = Tab.AIM;
@@ -40,7 +30,7 @@ public final class TrainerScreen extends Screen {
         clearChildren();
 
         int panelW = 360;
-        int panelH = 310;
+        int panelH = 260;
         int left = (this.width - panelW) / 2;
         int top = (this.height - panelH) / 2;
 
@@ -94,20 +84,6 @@ public final class TrainerScreen extends Screen {
         } else if (activeTab == Tab.TRIGGER) {
             addDrawableChild(toggleBtn(x, y, halfW, "TriggerBot", config.triggerEnabled, v -> config.triggerEnabled = v));
             addDrawableChild(bindBtn(x + halfW + 4, y, halfW, BindTarget.TRIGGER, config.triggerBindKey));
-            y += 24;
-            addDrawableChild(slider(x, y, w, "Range", 1.5, 6.0, config.triggerRange, v -> config.triggerRange = v));
-            y += 22;
-            addDrawableChild(slider(x, y, w, "Cooldown", 0.2, 1.0, config.cooldownThreshold, v -> config.cooldownThreshold = (float) v));
-            y += 22;
-            addDrawableChild(slider(x, y, w, "Min Delay (ms)", 0.0, 200.0, config.triggerMinDelayMs, v -> config.triggerMinDelayMs = Math.round(v)));
-            y += 22;
-            addDrawableChild(slider(x, y, w, "Max Delay (ms)", 0.0, 300.0, config.triggerMaxDelayMs, v -> config.triggerMaxDelayMs = Math.round(v)));
-            y += 24;
-            addDrawableChild(toggleBtn(x, y, halfW, "Only Crits", config.critsOnly, v -> config.critsOnly = v));
-            addDrawableChild(toggleBtn(x + halfW + 4, y, halfW, "Smart Crits", config.smartCrits, v -> config.smartCrits = v));
-            y += 24;
-            addDrawableChild(toggleBtn(x, y, halfW, "Keep Sprint", config.keepSprint, v -> config.keepSprint = v));
-            addDrawableChild(toggleBtn(x + halfW + 4, y, halfW, "Combo Mode", config.comboMode, v -> config.comboMode = v));
         } else {
             addDrawableChild(toggleBtn(x, y, w, "Show HUD", config.showHud, v -> config.showHud = v));
         }
@@ -180,7 +156,7 @@ public final class TrainerScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         int panelW = 360;
-        int panelH = 310;
+        int panelH = 260;
         int left = (this.width - panelW) / 2;
         int top = (this.height - panelH) / 2;
 
