@@ -2,9 +2,7 @@
   "required": true,
   "package": "com.pvptrainer.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": [
-    "EntityMixin"
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }
