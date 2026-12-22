@@ -8,12 +8,14 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Entity.class)
 public class EntityMixin {
+
     @ModifyExpressionValue(
             method = "fall",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;isInsideWaterOrBubbleColumn()Z")
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;isOnGround()Z")
     )
     private boolean fixFallDistanceCalculation(boolean original) {
-        if (this == MinecraftClient.getInstance().player) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc != null && mc.player != null && this == mc.player) {
             return false;
         }
         return original;
