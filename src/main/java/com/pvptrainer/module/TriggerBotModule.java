@@ -1,6 +1,7 @@
 package com.pvptrainer.module;
 
 import com.pvptrainer.config.TrainerConfig;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
@@ -36,7 +37,6 @@ public final class TriggerBotModule {
             return;
         }
 
-        // Как в их коде: не бьём, если едим/используем предмет
         if (client.player.isUsingItem()) {
             return;
         }
@@ -46,7 +46,6 @@ public final class TriggerBotModule {
             return;
         }
 
-        // Проверка оружия: меч, топор или молот
         ItemStack mainHand = client.player.getMainHandStack();
         if (!(mainHand.getItem() instanceof SwordItem
                 || mainHand.getItem() instanceof AxeItem
@@ -54,7 +53,6 @@ public final class TriggerBotModule {
             return;
         }
 
-        // Цель строго под прицелом (crosshairTarget)
         HitResult hit = client.crosshairTarget;
         if (!(hit instanceof EntityHitResult entityHit)) {
             return;
@@ -68,17 +66,14 @@ public final class TriggerBotModule {
             return;
         }
 
-        // Проверка крита (autoCrit)
         if (!canAttack(client.player)) {
             return;
         }
 
-        // Удар
         client.interactionManager.attackEntity(client.player, target);
         client.player.swingHand(Hand.MAIN_HAND);
         client.player.resetLastAttackedTicks();
 
-        // Задержка 10 тиков (0.5 сек) + небольшой рандом (0..2 тика)
         delayTicks = 10 + ThreadLocalRandom.current().nextInt(3);
     }
 
@@ -86,7 +81,7 @@ public final class TriggerBotModule {
         boolean skipCritCheck = player.isGliding()
                 || player.hasStatusEffect(StatusEffects.LEVITATION)
                 || player.hasStatusEffect(StatusEffects.SLOW_FALLING)
-                || player.getBlockPos() != null && player.world.getBlockState(player.getBlockPos()).isOf(net.minecraft.block.Blocks.POWDER_SNOW);
+                || player.getWorld().getBlockState(player.getBlockPos()).isOf(Blocks.POWDER_SNOW);
 
         float cooldownProgress = player.getAttackCooldownProgress(0.5f);
         float requiredCooldown = player.isOnGround() ? 1.0f : 0.9f;
