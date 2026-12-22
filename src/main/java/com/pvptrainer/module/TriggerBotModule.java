@@ -18,8 +18,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 
-import java.util.concurrent.ThreadLocalRandom;
-
 public final class TriggerBotModule {
     private static int delayTicks = 0;
 
@@ -27,19 +25,10 @@ public final class TriggerBotModule {
     }
 
     public static void tick(MinecraftClient client, TrainerConfig config) {
-        if (client.currentScreen != null) {
-            return;
-        }
-        if (!config.triggerEnabled) {
-            return;
-        }
-        if (client.player == null || client.world == null || client.interactionManager == null) {
-            return;
-        }
-
-        if (client.player.isUsingItem()) {
-            return;
-        }
+        if (client.currentScreen != null) return;
+        if (!config.triggerEnabled) return;
+        if (client.player == null || client.world == null || client.interactionManager == null) return;
+        if (client.player.isUsingItem()) return;
 
         if (delayTicks > 0) {
             delayTicks--;
@@ -54,21 +43,13 @@ public final class TriggerBotModule {
         }
 
         HitResult hit = client.crosshairTarget;
-        if (!(hit instanceof EntityHitResult entityHit)) {
-            return;
-        }
+        if (!(hit instanceof EntityHitResult entityHit)) return;
 
         Entity target = entityHit.getEntity();
-        if (!(target instanceof LivingEntity living)) {
-            return;
-        }
-        if (!isValidTarget(client.player, living, config)) {
-            return;
-        }
+        if (!(target instanceof LivingEntity living)) return;
+        if (!isValidTarget(client.player, living, config)) return;
 
-        if (!autoCrit(client.player)) {
-            return;
-        }
+        if (!autoCrit(client.player)) return;
 
         client.interactionManager.attackEntity(client.player, target);
         client.player.swingHand(Hand.MAIN_HAND);
@@ -85,17 +66,9 @@ public final class TriggerBotModule {
 
         float cooldownProgress = player.getAttackCooldownProgress(0.5f);
         float required = player.isOnGround() ? 1.0f : 0.9f;
-        if (cooldownProgress < required) {
-            return false;
-        }
+        if (cooldownProgress < required) return false;
 
-        boolean onGround = player.isOnGround();
-        if (onGround) {
-            return true;
-        }
-        if (player.isSprinting()) {
-            return true;
-        }
+        // Всегда требуем крит: либо падение (fallDistance > 0), либо skipCritCheck
         if (!skipCritCheck) {
             return player.fallDistance > 0.0f;
         }
@@ -103,30 +76,20 @@ public final class TriggerBotModule {
     }
 
     private static boolean isValidTarget(ClientPlayerEntity player, LivingEntity living, TrainerConfig config) {
-        if (living == player || !living.isAlive() || living.isSpectator()) {
-            return false;
-        }
-        if (living.isInvisible() && !config.targetInvisible) {
-            return false;
-        }
+        if (living == player || !living.isAlive() || living.isSpectator()) return false;
+        if (living.isInvisible() && !config.targetInvisible) return false;
         if (living instanceof PlayerEntity p) {
             boolean naked = isNaked(p);
             return naked ? config.targetNaked : config.targetPlayers;
         }
-        if (living instanceof AnimalEntity) {
-            return config.targetAnimals;
-        }
-        if (living instanceof MobEntity) {
-            return config.targetMobs;
-        }
+        if (living instanceof AnimalEntity) return config.targetAnimals;
+        if (living instanceof MobEntity) return config.targetMobs;
         return false;
     }
 
     private static boolean isNaked(PlayerEntity player) {
         for (ItemStack armor : player.getArmorItems()) {
-            if (armor != null && !armor.isEmpty()) {
-                return false;
-            }
+            if (armor != null && !armor.isEmpty()) return false;
         }
         return true;
     }
