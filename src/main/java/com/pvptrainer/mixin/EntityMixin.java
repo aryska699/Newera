@@ -15,7 +15,7 @@ public class EntityMixin {
     )
     private boolean fixFallDistanceCalculation(boolean original) {
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc != null && mc.player != null && this == mc.player) {
+        if (mc != null && mc.player != null && ((Object) this) == (Object) mc.player) {
             return false;
         }
         return original;
