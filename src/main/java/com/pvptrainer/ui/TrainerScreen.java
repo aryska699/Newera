@@ -13,8 +13,8 @@ import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 
 public final class TrainerScreen extends Screen {
-    private enum Tab { AIM, TARGETS, TRIGGER, HUD }
-    private enum BindTarget { NONE, AIM, TRIGGER }
+    private enum Tab { AIM, TARGETS, HUD }
+    private enum BindTarget { NONE, AIM }
 
     private final TrainerConfig config;
     private Tab activeTab = Tab.AIM;
@@ -34,15 +34,13 @@ public final class TrainerScreen extends Screen {
         int left = (this.width - panelW) / 2;
         int top = (this.height - panelH) / 2;
 
-        int tabW = panelW / 4;
+        int tabW = panelW / 3;
         addDrawableChild(ButtonWidget.builder(Text.literal("Aim"), b -> switchTab(Tab.AIM))
                 .dimensions(left, top + 20, tabW, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Targets"), b -> switchTab(Tab.TARGETS))
                 .dimensions(left + tabW, top + 20, tabW, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Trigger"), b -> switchTab(Tab.TRIGGER))
-                .dimensions(left + tabW * 2, top + 20, tabW, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("HUD"), b -> switchTab(Tab.HUD))
-                .dimensions(left + tabW * 3, top + 20, panelW - tabW * 3, 20).build());
+                .dimensions(left + tabW * 2, top + 20, panelW - tabW * 2, 20).build());
 
         int y = top + 48;
         int x = left + 12;
@@ -81,9 +79,6 @@ public final class TrainerScreen extends Screen {
             addDrawableChild(toggleBtn(x + halfW + 4, y, halfW, "Мобы", config.targetMobs, v -> config.targetMobs = v));
             y += 24;
             addDrawableChild(toggleBtn(x, y, w, "Животные", config.targetAnimals, v -> config.targetAnimals = v));
-        } else if (activeTab == Tab.TRIGGER) {
-            addDrawableChild(toggleBtn(x, y, halfW, "TriggerBot", config.triggerEnabled, v -> config.triggerEnabled = v));
-            addDrawableChild(bindBtn(x + halfW + 4, y, halfW, BindTarget.TRIGGER, config.triggerBindKey));
         } else {
             addDrawableChild(toggleBtn(x, y, w, "Show HUD", config.showHud, v -> config.showHud = v));
         }
@@ -114,8 +109,6 @@ public final class TrainerScreen extends Screen {
                     : keyCode;
             if (waitingBind == BindTarget.AIM) {
                 config.aimBindKey = newKey;
-            } else if (waitingBind == BindTarget.TRIGGER) {
-                config.triggerBindKey = newKey;
             }
             config.save();
             waitingBind = BindTarget.NONE;
