@@ -18,6 +18,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 public final class TriggerBotModule {
     private static int delayTicks = 0;
 
