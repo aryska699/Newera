@@ -90,14 +90,14 @@ public final class TriggerBotModule {
         }
 
         boolean onGround = player.isOnGround();
-        if (!player.getJumping() && onGround) {
+        if (onGround) {
             return true;
         }
         if (player.isSprinting()) {
             return true;
         }
         if (!skipCritCheck) {
-            return !onGround && player.fallDistance > 0.0f;
+            return player.fallDistance > 0.0f;
         }
         return true;
     }
