@@ -49,7 +49,7 @@ public final class TriggerBotModule {
         if (!(target instanceof LivingEntity living)) return;
         if (!isValidTarget(client.player, living, config)) return;
 
-        if (!autoCrit(client.player)) return;
+        if (!autoCrit(client)) return;
 
         client.interactionManager.attackEntity(client.player, target);
         client.player.swingHand(Hand.MAIN_HAND);
@@ -58,7 +58,8 @@ public final class TriggerBotModule {
         delayTicks = 10;
     }
 
-    private static boolean autoCrit(ClientPlayerEntity player) {
+    private static boolean autoCrit(MinecraftClient client) {
+        ClientPlayerEntity player = client.player;
         boolean skipCritCheck = player.isGliding()
                 || player.hasStatusEffect(StatusEffects.LEVITATION)
                 || player.hasStatusEffect(StatusEffects.SLOW_FALLING)
@@ -68,10 +69,10 @@ public final class TriggerBotModule {
         float required = player.isOnGround() ? 1.0f : 0.9f;
         if (cooldownProgress < required) return false;
 
-        // Всегда требуем крит: либо падение (fallDistance > 0), либо skipCritCheck
-        if (!skipCritCheck) {
-            return player.fallDistance > 0.0f;
-        }
+        boolean onGround = player.isOnGround();
+        if (!client.options.jumpKey.isPressed() && onGround) return true;
+        if (player.isSprinting()) return true;
+        if (!skipCritCheck) return !onGround && player.fallDistance > 0.0f;
         return true;
     }
 
