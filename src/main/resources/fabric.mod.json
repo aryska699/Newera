@@ -3,7 +3,7 @@
   "id": "pvptrainer",
   "version": "${version}",
   "name": "PvP Trainer",
-  "description": "Local PvP aiming and timing trainer for Fabric 1.21.4",
+  "description": "Local PvP aiming trainer for Fabric 1.21.4",
   "authors": ["TrainerDev"],
   "license": "MIT",
   "environment": "client",
@@ -12,9 +12,6 @@
       "com.pvptrainer.PvpTrainerMod"
     ]
   },
-  "mixins": [
-    "pvptrainer.mixins.json"
-  ],
   "depends": {
     "fabricloader": ">=0.16.10",
     "minecraft": "~1.21.4",
