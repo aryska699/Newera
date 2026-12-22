@@ -9,107 +9,102 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.MaceItem;
+import net.minecraft.item.SwordItem;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 
-import java.util.Comparator;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class TriggerBotModule {
-    private static long lastAttackTimeMs = 0L;
-    private static long currentRequiredDelayMs = 0L;
+    private static int delayTicks = 0;
 
     private TriggerBotModule() {
     }
 
     public static void tick(MinecraftClient client, TrainerConfig config) {
-        ClientPlayerEntity player = client.player;
-        if (player == null) {
+        if (client.currentScreen != null) {
+            return;
+        }
+        if (!config.triggerEnabled) {
+            return;
+        }
+        if (client.player == null || client.world == null || client.interactionManager == null) {
             return;
         }
 
-        if (!config.triggerEnabled || client.currentScreen != null) {
-            return;
-        }
-        if (client.interactionManager == null) {
-            return;
-        }
-
-        Entity target = findTarget(client, player, config);
-        if (target == null) {
+        // Как в их коде: не бьём, если едим/используем предмет
+        if (client.player.isUsingItem()) {
             return;
         }
 
-        if (player.squaredDistanceTo(target) > config.triggerRange * config.triggerRange) {
+        if (delayTicks > 0) {
+            delayTicks--;
             return;
         }
 
-        if (player.getAttackCooldownProgress(0.5f) < config.cooldownThreshold) {
+        // Проверка оружия: меч, топор или молот
+        ItemStack mainHand = client.player.getMainHandStack();
+        if (!(mainHand.getItem() instanceof SwordItem
+                || mainHand.getItem() instanceof AxeItem
+                || mainHand.getItem() instanceof MaceItem)) {
             return;
         }
 
-        if (config.critsOnly && !isCritReady(player)) {
+        // Цель строго под прицелом (crosshairTarget)
+        HitResult hit = client.crosshairTarget;
+        if (!(hit instanceof EntityHitResult entityHit)) {
             return;
         }
 
-        if (config.smartCrits && !isSmartCritReady(player)) {
+        Entity target = entityHit.getEntity();
+        if (!(target instanceof LivingEntity living)) {
+            return;
+        }
+        if (!isValidTarget(client.player, living, config)) {
             return;
         }
 
-        long now = System.currentTimeMillis();
-        long requiredDelay = lastAttackTimeMs == 0L ? 0L : currentRequiredDelayMs;
-        if (now - lastAttackTimeMs < requiredDelay) {
+        // Проверка крита (autoCrit)
+        if (!canAttack(client.player)) {
             return;
         }
 
-        if (!config.keepSprint) {
-            player.setSprinting(false);
-        }
+        // Удар
+        client.interactionManager.attackEntity(client.player, target);
+        client.player.swingHand(Hand.MAIN_HAND);
+        client.player.resetLastAttackedTicks();
 
-        client.interactionManager.attackEntity(player, target);
-        player.resetLastAttackedTicks();
-        player.swingHand(Hand.MAIN_HAND);
-
-        lastAttackTimeMs = now;
-
-        long min = Math.min(config.triggerMinDelayMs, config.triggerMaxDelayMs);
-        long max = Math.max(config.triggerMinDelayMs, config.triggerMaxDelayMs);
-        long randomDelay = ThreadLocalRandom.current().nextLong(min, max + 1);
-
-        if (config.comboMode) {
-            randomDelay = Math.max(min, randomDelay - 10);
-        }
-
-        currentRequiredDelayMs = randomDelay;
+        // Задержка 10 тиков (0.5 сек) + небольшой рандом (0..2 тика)
+        delayTicks = 10 + ThreadLocalRandom.current().nextInt(3);
     }
 
-    private static Entity findTarget(MinecraftClient client, ClientPlayerEntity player, TrainerConfig config) {
-        HitResult hit = client.crosshairTarget;
-        if (hit instanceof EntityHitResult entityHit) {
-            Entity crosshairEntity = entityHit.getEntity();
-            if (crosshairEntity instanceof LivingEntity living && isValidTarget(player, living, config)) {
-                return living;
-            }
+    private static boolean canAttack(ClientPlayerEntity player) {
+        boolean skipCritCheck = player.isGliding()
+                || player.hasStatusEffect(StatusEffects.LEVITATION)
+                || player.hasStatusEffect(StatusEffects.SLOW_FALLING)
+                || player.getBlockPos() != null && player.world.getBlockState(player.getBlockPos()).isOf(net.minecraft.block.Blocks.POWDER_SNOW);
+
+        float cooldownProgress = player.getAttackCooldownProgress(0.5f);
+        float requiredCooldown = player.isOnGround() ? 1.0f : 0.9f;
+        if (cooldownProgress < requiredCooldown) {
+            return false;
         }
 
-        if (client.world == null) {
-            return null;
+        boolean onGround = player.isOnGround();
+        if (!player.getJumping() && onGround) {
+            return true;
         }
-
-        return client.world.getOtherEntities(player, player.getBoundingBox().expand(config.triggerRange), entity -> {
-                    if (!(entity instanceof LivingEntity living)) {
-                        return false;
-                    }
-                    if (!isValidTarget(player, living, config)) {
-                        return false;
-                    }
-                    return player.squaredDistanceTo(entity) <= config.triggerRange * config.triggerRange;
-                }).stream()
-                .map(e -> (LivingEntity) e)
-                .min(Comparator.comparingDouble(e -> player.squaredDistanceTo(e)))
-                .orElse(null);
+        if (player.isSprinting()) {
+            return true;
+        }
+        if (!skipCritCheck) {
+            return !onGround && player.fallDistance > 0.0f;
+        }
+        return true;
     }
 
     private static boolean isValidTarget(ClientPlayerEntity player, LivingEntity living, TrainerConfig config) {
@@ -139,24 +134,5 @@ public final class TriggerBotModule {
             }
         }
         return true;
-    }
-
-    private static boolean isCritReady(ClientPlayerEntity player) {
-        return player.fallDistance > 0.0f
-                && !player.isOnGround()
-                && !player.isClimbing()
-                && !player.isTouchingWater()
-                && !player.hasStatusEffect(StatusEffects.BLINDNESS)
-                && !player.hasVehicle();
-    }
-
-    private static boolean isSmartCritReady(ClientPlayerEntity player) {
-        return player.fallDistance > 0.5f
-                && player.getVelocity().y < 0.0
-                && !player.isOnGround()
-                && !player.isClimbing()
-                && !player.isTouchingWater()
-                && !player.hasStatusEffect(StatusEffects.BLINDNESS)
-                && !player.hasVehicle();
     }
 } 
