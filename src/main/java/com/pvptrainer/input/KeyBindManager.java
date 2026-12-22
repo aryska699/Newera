@@ -6,12 +6,12 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class KeyBindManager {
     private static KeyBinding openMenuKey;
     private static boolean aimKeyWasDown = false;
-    private static boolean triggerKeyWasDown = false;
 
     private KeyBindManager() {
     }
@@ -36,7 +36,6 @@ public final class KeyBindManager {
 
         if (client.currentScreen != null || client.getWindow() == null) {
             aimKeyWasDown = false;
-            triggerKeyWasDown = false;
             return;
         }
 
@@ -47,17 +46,11 @@ public final class KeyBindManager {
             if (down && !aimKeyWasDown) {
                 config.aimEnabled = !config.aimEnabled;
                 config.save();
+                if (client.player != null) {
+                    client.player.sendMessage(Text.literal("AimAssist: " + (config.aimEnabled ? "ON" : "OFF")), true);
+                }
             }
             aimKeyWasDown = down;
-        }
-
-        if (config.triggerBindKey != GLFW.GLFW_KEY_UNKNOWN) {
-            boolean down = GLFW.glfwGetKey(handle, config.triggerBindKey) == GLFW.GLFW_PRESS;
-            if (down && !triggerKeyWasDown) {
-                config.triggerEnabled = !config.triggerEnabled;
-                config.save();
-            }
-            triggerKeyWasDown = down;
         }
     }
 
