@@ -1,23 +1,25 @@
 package com.pvptrainer.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(Entity.class)
 public class EntityMixin {
 
-    @ModifyExpressionValue(
+    @ModifyVariable(
             method = "fall",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;isOnGround()Z")
+            at = @At("HEAD"),
+            ordinal = 0,
+            argsOnly = true
     )
-    private boolean fixFallDistanceCalculation(boolean original) {
+    private boolean fixFallDistanceCalculation(boolean onGround) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc != null && mc.player != null && ((Object) this) == (Object) mc.player) {
             return false;
         }
-        return original;
+        return onGround;
     }
 } 
